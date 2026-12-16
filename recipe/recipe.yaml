@@ -1,49 +1,48 @@
-{% set name = "ezca" %}
-{% set version = "1.5.0" %}
+schema_version: 1
+
+context:
+  version: "1.5.0"
 
 package:
-  name: {{ name|lower }}
-  version: {{ version }}
+  name: ezca
+  version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/e/ezca/ezca-${{ version }}.tar.gz
   sha256: 35b7dc15b08abb829712b7f40a35a4ab4ceba497cd21229ea9b644d9cdef5d13
 
 build:
-  number: 1
   noarch: python
-  script: {{ PYTHON }} -m pip install . -vv
+  number: 2
+  script: ${{ PYTHON }} -m pip install . -vv
 
 requirements:
   host:
     - pip
-    - python {{ python_min }}
+    - python ${{ python_min }}.*
     - setuptools
     - setuptools-scm
   run:
     - pcaspy
-    - python >={{ python_min }}
-    - pyepics >=3.4.1    
+    - python >=${{ python_min }}
+    - pyepics >=3.4.1
 
-test:
-  requires:
-    - pip
-    - pytest
-    - python {{ python_min }}
-  imports:
-    - ezca
-  commands:
-    - pip check
-    - python -m pytest --pyargs ezca
+tests:
+  - python:
+      imports:
+        - ezca
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - pytest
+        - python ${{ python_min }}.*
+    script:
+      - python -m pytest --pyargs ezca
 
 about:
-  home: https://git.ligo.org/cds/software/python-ezca/
-  dev_url: https://git.ligo.org/cds/software/python-ezca/
-  license: GPL-3.0-or-later
-  license_family: GPL
-  license_file:
-    - COPYING
-    - COPYING-GPL-3
   summary: aLIGO CDS Python EPICS interface
   description: |
     Ezca is a wrapping around pyepics containing methods specially
@@ -55,9 +54,15 @@ about:
     sub-classing specific control domains.
     It is specifically designed to be integrated into the Guardian
     automation platform, but it's also perfectly usable on it's own.
+  homepage: https://git.ligo.org/cds/software/python-ezca/
+  repository: https://git.ligo.org/cds/software/python-ezca/
+  license: GPL-3.0-or-later
+  license_file:
+    - COPYING
+    - COPYING-GPL-3
 
 extra:
   recipe-maintainers:
     - duncanmmacleod
-    - jrollins
     - evonreis
+    - jrollins
